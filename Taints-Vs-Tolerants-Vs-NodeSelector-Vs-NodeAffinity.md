@@ -17,9 +17,9 @@ Example spec for pods from client A. For client B, replace the `value` with `"B"
 spec:
 	tolerations:
 		- key: "client"
-			operator: "Equals"
-			value: "A"
-			effect: "NoSchedule"
+		  operator: "Equals"
+		  value: "A"
+		  effect: "NoSchedule"
 ...
 ```
 
@@ -62,10 +62,10 @@ spec:
 				nodeSelectorTerms:
 					- matchExpressions:
 						- key: size
-							operator: Equals
-							values:
-								- small
-								  medium
+						  operator: Equals
+						  values:
+							- small
+							  medium
 ...
 ```
 
@@ -80,10 +80,10 @@ spec:
 					nodeSelectorTerms:
 						- matchExpressions:
 							- key: color
-								operator: Equals
-								values:
-									- blue
-									  yellow
-									  orange
+							  operator: Equals
+							  values:
+								- blue
+								  yellow
+								  orange
 ...
 ```
