@@ -27,7 +27,8 @@ When the pods are scheduled, the scheduler looks for available nodes and tries t
 
 With this we achieved our purpose but what if there is one more node `node03`. In this case, the scheduler can schedule pods from any client on this third node `node03` despite the fact that we made the pods tolerant. **This is because taints only make sure that no other pods can be scheduled on the node but it does not restrict pods from being scheduled on other nodes.**
 Practically you can apply taint on node03 as well so that noother pods will be scheduled on node03 but if you have hundreds of nodes then applying taints to each node is not a great idea. 
-![d3c89f24b8528bc32c06d6d022c28d24.png](:/6b66af0fd1f045ab9765e3ba29f44bed)
+<img width="927" alt="image" src="https://github.com/manojjawalkar/k8s-notes/assets/13977043/ba21b166-1278-4245-8ecf-78c9171aee0e">
+
 
 So we came up with what is called **Node Selector**. With node selector, we add a label in the pod definition file of the node that we want our pod to be scheduled on. For this we first need to label the nodes. Labelling the nodes is similar to tainting
 ```
@@ -44,7 +45,8 @@ spec:
 This will make sure that the pod will always be scheduled on the node with matching label i.e, `client=A`, which is node01 in our case. 
 
 But the problem here is if we have pods which does not have any node selector set, those pods can be placed on the nodes with any label. So we can have pods from any other client running on node01.
-![1055f531df3170c60b9110b61e83fb9b.png](:/04465ea4d728441eb8860fdc54125f47)
+<img width="1165" alt="image" src="https://github.com/manojjawalkar/k8s-notes/assets/13977043/499c8e22-a7a8-41f5-8cf0-040aa188715e">
+
 
 As you can see in the above image a red pod is placed on the node that is labelled to accept app=blue. This is because a node can have multiple labels. To overcome this we have to make use of combination of the taints and tolerations and node selector. To achieve our desired state we first taint the ndoes with respective clients so that no other pod can be scheduled on those nodes. next we add node selector so that the pods are only scheduled on the desired nodes. So with node selector we made sure our pods are always scheduled on the nodes we want and to avoid other pods to be scheduled on the nodes we use taints.
 
