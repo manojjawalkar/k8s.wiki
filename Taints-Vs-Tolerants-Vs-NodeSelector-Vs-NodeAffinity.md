@@ -35,7 +35,7 @@ Hence we came up with what is called **Node Selector**. With node selector, we a
 kubectl label nodes node01 client=A
 ```
 After labelling the node, we add that label in the pod definition file under spec
-```yaml
+```
 ...
 spec: 
 	nodeSelector:
@@ -53,7 +53,7 @@ As you can see in the above image a red pod is placed on the node that is labell
 But with node selector we can only use simple logic like app=frontend or size=small. What if we want to use complex logic like size = small or medium OR app= blue or green or yellow. For this we have node affinity. To achieve this we add affinity under the spec of the pod
 
 Node affinity for size = small or medium. With the below spec the pod will be placed on any node that has label set to small or medium.
-```yaml
+```
 ...
 spec:
 	affinity:
@@ -71,7 +71,7 @@ spec:
 
 
 Node affinity for color = blue or yellow or orange
-```yaml
+```
 ...
 spec:
 		affinity:
