@@ -2,7 +2,7 @@ Taints and Tolerants, NodeSelector and NodeAffinity
 
 All these concepts are used for scheduling pods on nodes but a bit confused about which one should be used when and why. To understand this, let's go back in time when we had none of these and the pods can be scheduled on any node that is picked up by the scheduler. 
 
-Let's say we are managing a cluster for two clients, client A and client B, and we don't want dedicated nodes for those clients. Let us assume we want to dedicate node01 for cleint A and node02 for cleint B. So how to make sure the pods from client A are not placed on node02 and similarly pods of client B are not placed on node01. 
+Let's say we are managing a cluster for two clients, client A and client B, and we want dedicated nodes for those clients. Let us assume we want to dedicate node01 for cleint A and node02 for cleint B. So how to make sure the pods from client A are not placed on node02 and similarly pods of client B are not placed on node01. 
 
 To solve this issue we came up with taints. Tainting is similar to labelling a node. You taint a node so that it will only accepts certain pods. So in our example, we would like to taint node01 with client A and taint node02 with client B. To acheive this we run following command (ignore the value NoSchedule for now. It is out of scope of this article)
 ```
@@ -23,18 +23,20 @@ spec:
 ...
 ```
 
-When the pods are scheduled, the scheduler looks for available nodes and tries to schedule on one of the nodes. But since we have applied taint to the nodes, only the pods that are tolerant to the taint are allowed to be scheduled on that node. 
+When the pods are scheduled, the scheduler looks for available nodes and tries to schedule on one of the nodes. But since we have applied taint to the nodes, only the pods that are tolerant to the taint are allowed to be scheduled on that node. As a result, pods from client A are scheduled on node01 and pods from client B are scheduled on node02
 
 With this we achieved the purpose of scheduling pods on respective nodes but what if there is one more node - `node03`. In this case, the scheduler can schedule pods from any client onto this third node `node03` despite the fact that we made the pods tolerant. **This is because taints only make sure that no other pods can be scheduled on the node but it does not restrict pods from being scheduled on other nodes.**
 Practically you can apply taint on node03 as well so that no other pods will be scheduled on node03 but if you have hundreds of nodes then applying taints to each node is not a great idea. 
+
+
 <img width="927" alt="image" src="https://github.com/manojjawalkar/k8s-notes/assets/13977043/ba21b166-1278-4245-8ecf-78c9171aee0e">
 
 
-Hence we came up with what is called **Node Selector**. With node selector, we add a label in the pod definition file of the node that we want our pod to be scheduled on. For this we first need to label the nodes. Labelling the nodes is similar to tainting
+This is where the **Node Selector** comes into the picture. With node selector, we add a label in the pod definition file of the node that we want our pod to be scheduled on. For this, we first need to label the nodes. Labelling the nodes is similar to tainting. The below command will label the node01 with `key=client` and `value=A`
 ```
 kubectl label nodes node01 client=A
 ```
-After labelling the node, we add that label in the pod definition file under spec
+After labelling the node, we add that label in the pod definition file under spec section. This will make sure that the pod will always be scheduled on the node with the matching label.
 ```
 ...
 spec: 
@@ -42,13 +44,15 @@ spec:
 		client: A
 ...
 ```
-This will make sure that the pod will always be scheduled on the node with matching label i.e, `client=A`, which is node01 in our case. 
+ 
 
 But the problem here is if we have pods which does not have any node selector set, those pods can be placed on the nodes with any label. So we can have pods from any other client running on node01.
+
+
 <img width="1165" alt="image" src="https://github.com/manojjawalkar/k8s-notes/assets/13977043/499c8e22-a7a8-41f5-8cf0-040aa188715e">
 
 
-As you can see in the above image a red pod is placed on the node that is labelled to accept app=blue. This is because a node can have multiple labels. To overcome this we have to make use of combination of the taints and tolerations and node selector. To achieve our desired state we first taint the ndoes with respective clients so that no other pod can be scheduled on those nodes. next we add node selector so that the pods are only scheduled on the desired nodes. So with node selector we made sure our pods are always scheduled on the nodes we want and to avoid other pods to be scheduled on the nodes we use taints.
+As you can see in the above image a red pod is placed on the node that is labelled to accept app=blue. This is because a node can have multiple labels. To overcome this we have to make use of combination of the taints, tolerations, and node selector. To achieve our desired state we first taint the ndoes with respective clients so that no other pod can be scheduled on those nodes. Next, we add node selector so that the pods are only scheduled on the desired nodes. So with node selector we made sure our pods are always scheduled on the nodes we want and to avoid other pods to be scheduled on the nodes we use taints.
 
 But with node selector we can only use simple logic like app=frontend or size=small. What if we want to use complex logic like size = small or medium OR app= blue or green or yellow. For this we have node affinity. To achieve this we add affinity under the spec of the pod
 
