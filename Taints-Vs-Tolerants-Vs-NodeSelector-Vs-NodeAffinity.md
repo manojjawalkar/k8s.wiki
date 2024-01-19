@@ -1,16 +1,18 @@
 Taints and Tolerants, NodeSelector and NodeAffinity
 
-All these concepts are used for scheduling pods on nodes but a bit confused about which one should be used when and why. To understand this, let's go back in time when we had none of these and the pods can be scheduled on any node that is picked up by the scheduler. 
+All these concepts are used for scheduling pods on nodes but a bit confused about which one should be used when and why. To understand this, let's go back in time when we had none of these and the pods could be scheduled on any node that is picked up by the scheduler. 
 
-Let's say we are managing a cluster for two clients, client A and client B, and we want dedicated nodes for those clients. Let us assume we want to dedicate node01 for cleint A and node02 for cleint B. So how to make sure the pods from client A are not placed on node02 and similarly pods of client B are not placed on node01. 
+Let's say we are managing a cluster for two clients, client A and client B, and we want dedicated nodes for those clients. Let us assume we want to dedicate `node01` for cleint A and `node02` for cleint B. How to make sure the pods from client A are not placed on node02 and similarly pods of client B are not placed on node01. 
 
-To solve this issue we came up with taints. Tainting is similar to labelling a node. You taint a node so that it will only accepts certain pods. So in our example, we would like to taint node01 with client A and taint node02 with client B. To acheive this we run following command (ignore the value NoSchedule for now. It is out of scope of this article)
+To solve this issue we came up with `Taint`. When you taint a node, no pods can be scheduled on that node. So what is the use if no pods will be scheduled on that node? Well, we can add something in our pods definition that provides them with the ability to be scheduled on the tainted node. We call this as `toleration`. You make pods tolerant to the taints applied on the nodes so that they could be scheduled on the node they are tolerant to. In our example, we would like to taint node01 with client A and node02 with client B. To acheive this we run following command (ignore the value NoSchedule for now. It is out of scope of this article)
 ```
 kubectl taint nodes node01 client=A:NoSchedule
 kubectl taint nodes node02 client=B:NoSchedule
 ```
 
-Now that we have applied the taint on the nodes we need some method to make the pods aware of the taints. For this, we use tolerations in the pod definition file to make pods from cleint A tolerant to the taint applied on node01. Similarly, make pods from client B tolerant to taint applied on node02.
+Once we apply the taint on the nodes we need to make pods from respective clients tolerant to respective taints. For this, we add tolerations in the pod definition file to make pods from cleint A tolerant to the taint applied on node01. Similarly, make pods from client B tolerant to taint applied on node02.
+
+
 Example spec for pods from client A. For client B, replace the `value` with `"B"`.
 ```
 ...
