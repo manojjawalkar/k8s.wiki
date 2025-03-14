@@ -4,7 +4,7 @@ All these concepts are used for scheduling pods on nodes but a bit confused abou
 
 Let's say we are managing a cluster for two clients, client A and client B, and we want dedicated nodes for those clients. Let us assume we want to dedicate `node01` for cleint A and `node02` for cleint B. How to make sure the pods from client A are not placed on node02 and similarly pods of client B are not placed on node01. 
 
-## Tainta
+## Taint
 To solve this issue we came up with `Taint`. When you taint a node, no pods can be scheduled on that node. So what is the use if no pods will be scheduled on that node? Well, we can add something in our pods definition that provides them with the ability to be scheduled on the tainted node. We call this as `toleration`. You make pods tolerant to the taints applied on the nodes so that they could be scheduled on the node they are tolerant to. In our example, we would like to taint node01 with client A and node02 with client B. To acheive this we run following command (ignore the value NoSchedule for now. It is out of scope of this article)
 ```
 kubectl taint nodes node01 client=A:NoSchedule
