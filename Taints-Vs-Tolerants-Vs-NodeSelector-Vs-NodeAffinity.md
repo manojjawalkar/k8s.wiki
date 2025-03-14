@@ -54,6 +54,7 @@ But the problem here is if we have pods which does not have any node selector se
 <img width="1165" alt="image" src="https://github.com/manojjawalkar/k8s-notes/assets/13977043/499c8e22-a7a8-41f5-8cf0-040aa188715e">
 
 
+
 As you can see in the above image a red pod is placed on the node that is labelled to accept app=blue. This is because a node can have multiple labels. To overcome this we have to make use of combination of the taints, tolerations, and node selector. To achieve our desired state we first taint the ndoes with respective clients so that no other pod can be scheduled on those nodes. Next, we add node selector so that the pods are only scheduled on the desired nodes. So with node selector we made sure our pods are always scheduled on the nodes we want and to avoid other pods to be scheduled on the nodes we use taints.
 
 But with node selector we can only use simple logic like app=frontend or size=small. What if we want to use complex logic like size = small or medium OR app= blue or green or yellow. For this we have node affinity. To achieve this we add affinity under the spec of the pod
@@ -93,3 +94,27 @@ spec:
 								  orange
 ...
 ```
+
+## Removing taint
+To remove taints from the node you use the same command you used to taint and append "-" minus sign at the end
+`controlplane ~ ➜  k taint node node01 client=A:NoSchedule`
+`node/node01 tainted`
+
+`controlplane ~ ➜  k taint node node01 client=A:NoSchedule-`
+`node/node01 untainted`
+
+
+## The NoExecute effect 
+If the node is already tainted and you're trying to run a pod on it with tolerations applied, but the effect is "NoExecute", then:
+
+The pod will NOT be scheduled on the node.
+
+The "NoExecute" effect takes precedence over the toleration, and the pod will not be allowed to run on the tainted node.
+
+In this case, the toleration is essentially ignored, and the pod will be treated as if it doesn't have a toleration for the taint.
+
+To schedule the pod on the tainted node, you would need to:
+
+1. Remove the taint from the node (if possible).
+2. Update the toleration to have an effect of "PreferNoSchedule" or "NoSchedule" (instead of "NoExecute").
+3. Create a new pod with the updated toleration.
